@@ -1,0 +1,24 @@
+import { test, describe, assertEqual, assert } from "trag/test"
+import { Router } from "../index.trag"
+
+describe("trag-router", () => {
+  test("matches static and :param routes", () => {
+    const r = new Router()
+    r.get("/health", "health")
+    r.get("/users/:id/posts/:postId", "user_post")
+    r.post("/users", "create_user")
+
+    const m1 = r.findRoute("GET", "/health")
+    assert(m1.matched)
+    assertEqual(m1.name, "health")
+
+    const m2 = r.findRoute("GET", "/users/42/posts/99?tab=top")
+    assert(m2.matched)
+    assertEqual(m2.name, "user_post")
+    assertEqual(m2.params.id, "42")
+    assertEqual(m2.params.postId, "99")
+
+    const m3 = r.findRoute("DELETE", "/users/42")
+    assert(not m3.matched)
+  })
+})

@@ -1,0 +1,73 @@
+// Clean URL path & :param router for TRAGScript HTTP servers
+// Install: lav add TheRubbersAndGiants/trag-router
+
+export class RouteDef {
+  var method: String = "GET"
+  var routePattern: String = "/"
+  var name: String = ""
+
+  constructor(method: String, routePattern: String, name: String) {
+    this.method = method
+    this.routePattern = routePattern
+    this.name = name
+  }
+}
+
+export class RouteMatch {
+  var matched: boolean = false
+  var name: String = ""
+  var params: any = {}
+
+  constructor(matched: boolean = false, name: String = "", params: any = {}) {
+    this.matched = matched
+    this.name = name
+    this.params = params
+  }
+}
+
+export class Router {
+  var routes: RouteDef[] = []
+
+  constructor() {
+    this.routes = []
+  }
+
+  fn add(method: String, routePattern: String, name: String) {
+    this.routes.push(new RouteDef(method.toUpperCase(), routePattern, name))
+  }
+
+  fn get(routePattern: String, name: String) { this.add("GET", routePattern, name) }
+  fn post(routePattern: String, name: String) { this.add("POST", routePattern, name) }
+  fn delete(routePattern: String, name: String) { this.add("DELETE", routePattern, name) }
+
+  fn findRoute(method: String, rawPath: String): RouteMatch {
+    const cleanPath = rawPath.split("?")[0]
+    const reqParts = cleanPath.split("/").filter((s) => s.length > 0)
+    const upper = method.toUpperCase()
+
+    for route of this.routes {
+      if route.method isnt upper { continue }
+      const patParts = route.routePattern.split("/").filter((s) => s.length > 0)
+      if patParts.length isnt reqParts.length { continue }
+
+      const params: any = {}
+      var ok = true
+      var i = 0
+      while i < patParts.length {
+        const p = patParts[i]
+        const r = reqParts[i]
+        if p.startsWith(":") {
+          params[p.slice(1)] = r
+        } elsif p isnt r {
+          ok = false
+          break
+        }
+        i += 1
+      }
+
+      if ok { return new RouteMatch(true, route.name, params) }
+    }
+
+    return new RouteMatch(false, "", {})
+  }
+}

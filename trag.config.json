@@ -1,0 +1,7 @@
+{
+  "name": "trag-router",
+  "version": "1.0.0",
+  "description": "Clean path and :param URL router for TRAGScript HTTP servers",
+  "main": "index.trag",
+  "dependencies": {}
+}
